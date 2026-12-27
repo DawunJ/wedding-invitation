@@ -1,0 +1,189 @@
+/* KoPubWorld 바탕체: 문화체육관광부, 한국출판인회의. 원본 파일을 수정 없이 불러옵니다 */
+@font-face{font-family:"KoPubWorld Batang";src:url(https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/fonts/KoPubWorld-Batang-Light.woff2) format("woff2");font-display:swap}
+
+:root{
+  /* 글자 크기는 세 단계만 씁니다. 표지와 안쪽이 같은 값을 쓰고 종이 폭에 따라 같이 커집니다 (폭 343px에서 13, 11.8, 11.3px) */
+  color-scheme:light;
+  --ink:#393734; --soft:#736f69; --line:#e4e2de; --rule:#c9c6c0; --mauve:#7c716e;
+  --vh:100vh;
+  --w:min(88vw,400px,calc(var(--vh)*.52));  /* 종이 폭. 표지와 펼친 종이가 같은 값을 씁니다 */
+  --h:calc(var(--w)*1.56);                   /* 표지 높이 */
+  --top:calc((var(--vh) - var(--h))*.45);
+  --col:min(290px,calc(var(--w) - 40px));   /* 달력, 약도, 버튼, 표, 사진이 모두 쓰는 내용 폭 */
+  --pad:calc((var(--w) - var(--col))/2);
+  --f1:max(11.8px,calc(var(--w)*.038));   /* 제목, 이름 */
+  --f2:max(11.2px,calc(var(--w)*.0345));  /* 본문 */
+  --f3:max(11px,calc(var(--w)*.033));     /* 보조 */
+  --turn:0;                      /* 스크롤에 따라 page.js가 0에서 1로 바꿉니다 */
+}
+@supports (height:1svh){:root{--vh:100svh}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{overflow-x:hidden}
+body{margin:0;background:#d8d5d3;color:var(--ink);font:400 var(--f2)/2 "KoPubWorld Batang",KoPubWorldBatang,"Gowun Batang","Nanum Myeongjo",AppleMyungjo,serif;font-synthesis:none;word-break:keep-all;text-align:center;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(150deg,#ebe9e7,#d9d6d4 60%,#cdc9c7)}
+main{overflow-x:clip}
+h1,h2,p,dl,dd{margin:0;font-weight:400}
+/* 정해 둔 줄은 꺾이지 않습니다. 폭을 넘으면 page.js의 fit()이 글자를 줄입니다 */
+h1,h2,.line,.family,.when,.trip,button,.btn,summary,#cal{white-space:nowrap}
+.trip span{white-space:pre}
+#address{text-wrap:balance}
+.paper{background:#fdfdfd url(images/paper.jpg) 0 0/260px}
+:focus-visible{outline:2px solid var(--mauve);outline-offset:3px}
+
+/* 글꼴을 받는 동안: 카드와 리본만 보이고 글씨는 도착하면 나타난다 */
+.front>*,.wait,section{transition:opacity .6s}
+.loading .front>*,.loading .hint,.loading .wait,.loading section{opacity:0!important}
+
+/* 표지, 봉투, 리본 */
+.stage{position:sticky;top:0;padding-top:var(--top)}
+.spacer{height:calc(var(--vh)*2.3)}
+.card{position:relative;width:var(--w);margin:auto;perspective:calc(var(--w)*4);perspective-origin:50% calc(var(--h)/2)}
+.envelope,.cover,.ribbon.first{position:absolute;top:0;left:0;width:100%;height:var(--h)}
+.envelope{transform:translate(2%,-3%) rotate(7deg);filter:drop-shadow(0 12px 16px rgba(50,45,38,.35))}
+.cover{z-index:2;cursor:pointer;transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(calc(var(--turn)*-180deg))}
+.front,.back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front,.sheet{box-shadow:0 1px 1px rgba(40,36,30,.25),0 10px 22px rgba(40,36,30,.22)}
+/* 펼친 표지의 아래쪽 선이 인사말 면의 접힌 선과 맞도록 page.js가 --fold를 잰다 */
+.back{transform:rotateY(180deg);height:var(--fold,100%);bottom:auto}
+.back::before{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(70,64,54,.2),rgba(70,64,54,.05) 5%,transparent 16%)}
+.front h1{position:absolute;top:12.5%;left:0;right:0;font-size:var(--f1);line-height:2}
+.front h1 span,.front h1 i{display:block;font-style:normal}
+.front h1 span{letter-spacing:.42em;margin-right:-.42em}
+.when{position:absolute;top:74.5%;left:0;right:0;font-size:var(--f2);line-height:2;letter-spacing:.05em}
+.when p:first-child{margin-bottom:.8em}
+.ribbon{pointer-events:none}
+.ribbon.first{z-index:3}
+.ribbon img,.ribbon canvas{position:absolute;left:0;top:50%;width:100%;transform:translate(0,-50%)}
+.hint{position:absolute;top:calc(var(--h) + (var(--vh) - var(--h))*.2);left:0;right:0;font-size:var(--f3);color:#4d4a45}
+
+/* 예고편: 리본이 묶여 있는 동안 */
+.locked .card{height:var(--h);padding:0}
+.wait{width:var(--col);margin:30px auto 0;padding-bottom:32px}
+.wait #waitDate{font-size:var(--f1);letter-spacing:.04em}
+.wait .soft{color:#55514b}
+.wait .btn{border-color:#8f8b84}
+
+.tug{animation:tug .6s ease-in-out}
+@keyframes tug{25%{transform:translate(0,-50%) rotate(2.5deg) scale(1.03)}55%{transform:translate(0,-50%) rotate(-1.5deg) scale(1.01)}}
+
+/* 펼친 종이 한 장 */
+.sheet{position:relative;z-index:1}
+section{position:relative;padding:72px var(--pad) 76px}
+/* 접었다 편 자국 */
+section+section::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;pointer-events:none;background:rgba(75,68,56,.13)}
+h2{font-size:var(--f1);letter-spacing:.4em;margin:0 -.4em 32px 0;line-height:1.5}
+.invite{display:flex;flex-direction:column;justify-content:center;min-height:var(--h);padding-block:30px;line-height:2.12}
+.invite h2{margin-bottom:32px}
+.invite .family{margin-top:44px}
+#greeting p+p{margin-top:1.9em}
+.family{display:grid;grid-template-columns:repeat(4,max-content);justify-content:center;gap:.35em 0;align-items:baseline;font-size:var(--f1)}/* 회색 글자가 섞여 작아 보여서 본문보다 크게 */
+.family b{font-weight:400}
+.family span{color:var(--soft)}
+.family span+span{padding:0 .7em 0 .5em}
+.big{font-size:var(--f1)}
+.soft{color:var(--soft);font-size:var(--f3)}
+.map{display:block;width:100%;margin:30px 0 6px;overflow:visible}
+.map path,.map rect{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.map .way{stroke:#8f8a82;stroke-width:1.1}
+.map .rail{stroke:#c0bbb3;stroke-width:.7}
+.map .cross{stroke:#8f8a82;stroke-width:1.3;stroke-linecap:butt}
+.map .hall{stroke:var(--ink);stroke-width:1.5}
+.map .pin{fill:var(--ink);fill-rule:evenodd}
+.map .ico{fill:#8f8a82;fill-rule:evenodd}
+.map .tip,.map .spot{fill:var(--ink)}
+.map text{font-size:13.3px;fill:var(--ink);text-anchor:middle}
+.map [text-anchor=start]{text-anchor:start}
+.map [text-anchor=end]{text-anchor:end}
+.map .hero{font-size:16.5px}
+.map .sub{font-size:12.3px;fill:var(--soft)}
+.map .name{font-size:12.3px;fill:#8d8982}
+.row{display:flex;gap:8px;margin-top:22px}
+.row>*{flex:1}
+button,.btn{display:grid;place-items:center;font:inherit;font-size:var(--f3);line-height:1.3;color:inherit;background:none;border:1px solid var(--rule);border-radius:0;min-height:44px;padding:0 10px;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.row.maps{margin-top:8px}
+.maps .btn{padding:0 4px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.grid>:first-child{grid-column:1/-1}
+.grid>*{aspect-ratio:3/4;padding:0;border:0;overflow:hidden;background:#f0efed;color:var(--soft);display:grid;place-items:center;font-size:var(--f3)}
+.grid img{width:100%;height:100%;object-fit:cover}
+/* 칸이 정사각형(약 41px)이어야 예쁘다. 폭을 바꾸면 줄 높이도 같이 바꾼다 */
+#cal{width:100%;margin:22px auto 16px;font-size:var(--f2);table-layout:fixed;border-collapse:collapse}
+#cal th{font-weight:400;font-size:var(--f3);color:var(--soft);padding:0 0 6px}
+#cal td{height:41px;padding:0}
+#cal b{display:grid;place-items:center;width:29px;height:29px;margin:auto;border-radius:50%;background:var(--mauve);color:#fff;font-weight:400}
+dl{text-align:left;margin-top:26px}
+dl div{padding:14px 0;border-top:1px solid var(--line)}
+dt{color:var(--soft);font-size:var(--f3)}
+dd,.note{white-space:pre-line;font-size:var(--f3);line-height:1.9}
+.note{padding:0 0 18px;color:var(--soft)}
+.trip{display:flex;margin:32px 0 28px}
+.trip p{flex:1;font-size:var(--f3);line-height:1.9;color:var(--soft)}
+.trip p+p{border-left:1px solid var(--line)}
+.trip b{display:block;font-weight:400;font-size:var(--f1);color:var(--ink)}
+details{border-top:1px solid var(--line);text-align:left}
+details:last-child{border-bottom:1px solid var(--line)}
+#accounts{margin-top:24px}
+summary{display:flex;justify-content:space-between;align-items:center;min-height:56px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:7px;height:7px;border:solid var(--soft);border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 6px 5px 0}
+details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.item{display:flex;align-items:center;gap:8px;padding:2px 0 16px;line-height:1.5}
+.item div{flex:1}
+.item span{display:block;color:var(--soft);font-size:var(--f3)}
+.item>button,.item>.btn{flex:none;min-width:58px;min-height:44px}
+/* 우리의 순간: 가운데 선을 따라 사진과 글이 번갈아 놓이고, 선 끝이 대표 웨딩 사진에 닿는다 */
+.story{position:relative;padding-bottom:36px}
+.story::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#c4bfb7}
+.scene{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;margin-bottom:20px}
+.scene::before{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 5px #fdfdfd}
+.scene>:first-child{display:grid;place-items:center;width:100%;aspect-ratio:3/4;object-fit:cover;background:#f0efed;color:var(--soft);font-size:var(--f3)}
+.scene p{text-align:left;font-size:var(--f3);line-height:1.9;color:var(--soft);white-space:pre-line}
+.scene:nth-child(even)>:first-child{order:2}
+.scene:nth-child(even) p{text-align:right}
+/* 섹션 제목 아래 소제목은 모두 같은 크기와 색 */
+.from,.scene b,.ending b{display:block;font-weight:400;font-size:var(--f2);color:var(--ink)}
+.grid>.ending{grid-column:1/-1;display:block;aspect-ratio:auto;overflow:visible;padding:30px 0 0;background:none;color:var(--ink);font-size:var(--f2);line-height:2}
+.bus{margin-top:8px}
+.bus div{display:grid;grid-template-columns:6.6em 1fr;padding:10px 0}
+.bus div:last-child{border-bottom:1px solid var(--line)}
+.bus dt{line-height:1.9}
+.bus+p{margin-top:40px}
+.end{padding-bottom:0}
+#closing{margin-bottom:34px}
+.again{position:relative;height:calc(var(--w)*.86);margin:0 calc(var(--pad)*-1)}
+footer.row{width:var(--col);margin:34px auto 0;padding-bottom:88px}
+footer button{border-color:#77736c}
+
+/* 글자 크기: 화면 아래에 계속 떠 있다. --z는 page.js가 바꾼다 */
+.size{position:fixed;z-index:4;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;background:#fdfdfd;border:1px solid var(--rule);box-shadow:0 3px 12px rgba(40,36,30,.18);opacity:0;visibility:hidden;transition:opacity .25s}
+.opened .size{opacity:1;visibility:visible}
+.size button{border:0;min-height:44px;padding:0 14px}
+#sizeSteps{display:flex}
+#sizeSteps button{width:46px;padding:0;border-left:1px solid var(--line);line-height:1}
+#sizeSteps button[aria-pressed=true]{background:var(--mauve);color:#fff}
+section{zoom:var(--z,1)}
+.bigger section{padding:calc(72px/var(--z)) calc(16px/var(--z)) calc(76px/var(--z))}
+.bigger .invite{min-height:calc(var(--h)/var(--z));padding:calc(56px/var(--z)) calc(10px/var(--z))}
+.bigger .grid{margin:0}
+.bigger .maps{flex-direction:column}
+.bigger .maps .btn{flex:none}
+.bigger .end{zoom:1;padding:72px var(--pad) 0}
+.bigger .end p,.bigger footer button{zoom:var(--z)}
+.bigger footer.row{flex-direction:column}
+.bigger footer button{flex:none;width:100%}
+dialog{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#161616;color:#fff}
+.reel{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory}
+.reel img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+dialog button{position:absolute;top:12px;right:12px;padding:0 16px;border-color:#fff;background:#161616}
+#toast{position:fixed;z-index:5;left:50%;bottom:28px;transform:translateX(-50%);width:max-content;max-width:88vw;padding:8px 20px;background:#232323;color:#fff;opacity:0;visibility:hidden;transition:opacity .2s}
+#toast.on{opacity:1;visibility:visible}
+
+/* 움직임을 줄인 기기: 묶인 카드 아래에 종이를 펼쳐 둡니다 */
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  .stage{position:static}
+  .spacer,.hint{display:none}
+  .card{padding-top:calc(var(--h) + 40px)}
+}
