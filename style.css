@@ -86,18 +86,18 @@ h2{font-size:var(--f1);letter-spacing:.4em;margin:0 -.4em 32px 0;line-height:1.5
 .map{display:block;width:100%;margin:30px 0 6px;overflow:visible}
 .map path,.map rect{fill:none;stroke-linejoin:round;stroke-linecap:round}
 .map .way{stroke:#8f8a82;stroke-width:1.1}
-.map .rail{stroke:#c0bbb3;stroke-width:.7}
+.map .rail{stroke:#aca69d;stroke-width:.7}
 .map .cross{stroke:#8f8a82;stroke-width:1.3;stroke-linecap:butt}
 .map .hall{stroke:var(--ink);stroke-width:1.5}
 .map .pin{fill:var(--ink);fill-rule:evenodd}
-.map .ico{fill:#8f8a82;fill-rule:evenodd}
+.map .ico{fill:var(--ink);fill-rule:evenodd}
 .map .tip,.map .spot{fill:var(--ink)}
 .map text{font-size:13.3px;fill:var(--ink);text-anchor:middle}
 .map [text-anchor=start]{text-anchor:start}
 .map [text-anchor=end]{text-anchor:end}
-.map .hero{font-size:16.5px}
-.map .sub{font-size:12.3px;fill:var(--soft)}
-.map .name{font-size:12.3px;fill:#8d8982}
+.map .hero{font-size:14.5px}
+.map .sub{font-size:12.8px}
+.map .park{font-size:12.3px}
 .row{display:flex;gap:8px;margin-top:22px}
 .row>*{flex:1}
 button,.btn{display:grid;place-items:center;font:inherit;font-size:var(--f3);line-height:1.3;color:inherit;background:none;border:1px solid var(--rule);border-radius:0;min-height:44px;padding:0 10px;text-decoration:none;cursor:pointer}
@@ -118,6 +118,8 @@ dl div{padding:14px 0;border-top:1px solid var(--line)}
 dt{color:var(--soft);font-size:var(--f3)}
 dd,.note{white-space:pre-line;font-size:var(--f3);line-height:1.9}
 .note{padding:0 0 18px;color:var(--soft)}
+.note b{font-weight:400;color:var(--ink)}
+.note small{display:block;margin-top:.7em;font-size:.88em;line-height:1.6}
 .trip{display:flex;margin:32px 0 28px}
 .trip p{flex:1;font-size:var(--f3);line-height:1.9;color:var(--soft)}
 .trip p+p{border-left:1px solid var(--line)}

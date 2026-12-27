@@ -60,7 +60,7 @@
       box.append(fold);
     }
   };
-  folds($("accounts"), [["신랑측 계좌번호", W.accounts.groom], ["신부측 계좌번호", W.accounts.bride]], (x, text, item) => {
+  folds($("accounts"), [["신랑 측 계좌번호", W.accounts.groom], ["신부 측 계좌번호", W.accounts.bride]], (x, text, item) => {
     text.firstChild.textContent = `${x.who} ${x.name}`;
     text.append(x.number ? `${x.bank} ${x.number}` : "계좌번호 자리");
     const b = el("button", "복사");
@@ -122,10 +122,10 @@
   $("copyAddress").onclick = () => copy(v.address, "주소를 복사했어요");
   $("tel").href = `tel:${v.tel}`;
   const q = encodeURIComponent(v.search);
-  $("maps").append(link("네이버 지도", `https://map.naver.com/p/search/${q}`, true), link("카카오맵", `https://map.kakao.com/link/search/${q}`, true), link("티맵", `tmap://search?name=${q}`));
+  $("maps").append(link("네이버 지도", v.naver || `https://map.naver.com/p/search/${q}`, true), link("카카오맵", `https://map.kakao.com/link/search/${q}`, true), link("티맵", `tmap://search?name=${q}`));
   const rows = (box, list) => { for (const [a, b] of list) { const r = el("div"); r.append(el("dt", a), el("dd", b)); box.append(r); } };
   for (const [big, small] of v.trip) { const p = el("p"); p.append(el("b", big), el("span", small)); $("trip").append(p); }
-  for (const [name, text] of v.ways) { const fold = el("details"); fold.append(el("summary", name), el("p", text, "note")); $("ways").append(fold); }
+  for (const [name, text] of v.ways) { const fold = el("details"); fold.append(el("summary", name)); for (const part of text.split("\n\n")) { const [head, ...rest] = part.split("\n"), p = el("p", null, "note"); const tip = rest.at(-1)?.startsWith("* ") && rest.pop().slice(2); p.append(el("b", head), "\n" + rest.join("\n")); if (tip) p.append(el("small", tip)); fold.append(p); } $("ways").append(fold); }
   rows($("notices"), W.notices);
   for (const b of W.buses) {
     const box = el("dl", null, "bus");
