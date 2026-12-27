@@ -9,7 +9,8 @@
   --w:min(88vw,400px,calc(var(--vh)*.52));  /* 종이 폭. 표지와 펼친 종이가 같은 값을 씁니다 */
   --h:calc(var(--w)*1.56);                   /* 표지 높이 */
   --top:calc((var(--vh) - var(--h))*.45);
-  --col:min(290px,calc(var(--w) - 40px));   /* 달력, 약도, 버튼, 표, 사진이 모두 쓰는 내용 폭 */
+  --col:max(calc(var(--w)*.725),min(250px,calc(var(--w) - 40px)));   /* 달력, 버튼, 표, 사진이 모두 쓰는 내용 폭 */
+  --map:min(290px,calc(var(--w) - 40px));   /* 약도만 조금 넓게. 더 줄이면 글씨가 작아진다 */
   --pad:calc((var(--w) - var(--col))/2);
   --f1:max(11.8px,calc(var(--w)*.038));   /* 제목, 이름 */
   --f2:max(11.2px,calc(var(--w)*.0345));  /* 본문 */
@@ -83,7 +84,7 @@ h2{font-size:var(--f1);letter-spacing:.4em;margin:0 -.4em 32px 0;line-height:1.5
 .family span+span{padding:0 .7em 0 .5em}
 .big{font-size:var(--f1)}
 .soft{color:var(--soft);font-size:var(--f3)}
-.map{display:block;width:100%;margin:30px 0 6px;overflow:visible}
+.map{display:block;width:var(--map);margin:30px calc((var(--col) - var(--map))/2) 6px;overflow:visible}
 .map path,.map rect{fill:none;stroke-linejoin:round;stroke-linecap:round}
 .map .way{stroke:#8f8a82;stroke-width:1.1}
 .map .rail{stroke:#aca69d;stroke-width:.7}
@@ -169,6 +170,7 @@ section{zoom:var(--z,1)}
 .bigger section{padding:calc(72px/var(--z)) calc(16px/var(--z)) calc(76px/var(--z))}
 .bigger .invite{min-height:calc(var(--h)/var(--z));padding:calc(56px/var(--z)) calc(10px/var(--z))}
 .bigger .grid{margin:0}
+.bigger .map{width:100%;margin-inline:0}
 .bigger .maps{flex-direction:column}
 .bigger .maps .btn{flex:none}
 .bigger .end{zoom:1;padding:72px var(--pad) 0}
