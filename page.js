@@ -153,17 +153,6 @@
     }
   };
   document.fonts.ready.then(fit);
-  // 글꼴이 오면 글씨를 보여준다. 못 받거나 너무 늦으면 비슷한 글꼴로 대신한다
-  const reveal = () => { fit(); document.documentElement.classList.remove("loading"); };
-  const spare = () => {
-    if (spare.done) return;
-    spare.done = true;
-    const css = el("link");
-    css.rel = "stylesheet"; css.href = "https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap";
-    document.head.append(css);
-  };
-  const late = setTimeout(spare, 4000);
-  const font = document.fonts.load('13px "KoPubWorld Batang"', "가").then((got) => { if (!got.length) throw 0; clearTimeout(late); }).catch(() => { clearTimeout(late); spare(); }).then(reveal);
   document.fonts.addEventListener("loadingdone", fit);
   addEventListener("resize", fit);
 
@@ -221,7 +210,7 @@
     if (i && i < LAST) pen.drawImage(strip, (i % COLS) * 560, Math.floor(i / COLS) * 358, 560, 358, 0, 0, 560, 358);
   };
   strip.onload = () => { shown = -1; ribbon(k); };
-  // 풀리는 그림은 글꼴 다음에 받는다. 먼저 손을 대면 바로 받는다
+  // 풀리는 그림(1.4MB)은 첫 화면을 다 받은 뒤에 받는다. 먼저 손을 대면 바로 받는다
   const loadStrip = () => { if (!strip.src) strip.src = "images/ribbon-untie.webp"; };
 
   // 스크롤한 만큼 리본이 풀리고, 표지가 넘어가고, 종이가 아래로 펼쳐진다
@@ -243,13 +232,17 @@
     };
     tick();
     // 띠는 그대로 있고 매듭만 살짝 움찔한다. 풀리지는 않는다
-    const bow = el("img", null, "bow");
-    bow.src = "images/ribbon-bow.webp"; bow.alt = "";
-    bow.onload = () => { $("tied").src = "images/ribbon-band.webp"; $("ribbon").append(bow); };
+    // 첫 화면을 다 받은 뒤에 두 그림을 준비하고, 둘 다 준비되면 한 번에 바꾼다
+    const bow = el("img", null, "bow"), band = el("img");
+    bow.alt = band.alt = "";
+    addEventListener("load", async () => {
+      bow.src = "images/ribbon-bow.webp"; band.src = "images/ribbon-band.webp"; band.id = "tied";
+      try { await Promise.all([bow.decode(), band.decode()]); } catch { return; }
+      $("tied").replaceWith(band); $("ribbon").append(bow);
+    });
     bow.addEventListener("animationend", () => bow.classList.remove("tug"));
     $("cover").onclick = () => bow.classList.add("tug");
-  } else if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.body.classList.add("opened");
-  else {
+  } else {
     const part = (p, from, to) => { const x = Math.max(0, Math.min(1, (p - from) / (to - from))); return x * x * (3 - 2 * x); };
     const range = () => $("spacer").offsetHeight;
     let queued = false;
@@ -267,7 +260,7 @@
       document.body.classList.toggle("opened", p > 0.9);
     };
     const later = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-    font.then(loadStrip);
+    addEventListener("load", loadStrip);
     for (const type of ["touchstart", "pointerdown", "wheel", "keydown", "scroll"]) addEventListener(type, loadStrip, { once: true, passive: true });
     addEventListener("scroll", later, { passive: true });
     addEventListener("resize", later);
